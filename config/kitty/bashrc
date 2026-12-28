@@ -1,0 +1,4 @@
+# Used only inside kitty; your normal ~/.bashrc is untouched
+[ -f ~/.bashrc ] && . ~/.bashrc
+export STARSHIP_CONFIG=~/.config/kitty/starship.toml
+eval "$(starship init bash)"

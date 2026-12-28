@@ -1,0 +1,14 @@
+configuration {
+  modi: "drun,run,window";
+  show-icons: true;
+  icon-theme: "Papirus-Dark";
+  font: "Inter 12";
+  drun-display-format: "{name}";
+  display-drun: "";
+  display-run: "";
+  display-window: "";
+  hover-select: true;
+  me-select-entry: "";
+  me-accept-entry: "MousePrimary";
+}
+@theme "dusk"

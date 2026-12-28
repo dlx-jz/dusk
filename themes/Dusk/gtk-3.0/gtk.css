@@ -1,0 +1,20 @@
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+@define-color theme_bg_color #15172f; @define-color theme_base_color #11132c; @define-color theme_fg_color #e6e8ff;
+@define-color theme_text_color #e6e8ff; @define-color theme_selected_bg_color #6f62c9; @define-color theme_selected_fg_color #ffffff;
+window, .background, dialog, messagedialog { background-color: #15172f; color: #e6e8ff; }
+.view, iconview, treeview.view, textview text, scrolledwindow viewport, list { background-color: #11132c; color: #e6e8ff; }
+.sidebar, .sidebar .view, .sidebar treeview.view, .sidebar scrolledwindow { background-color: #171a36; }
+menubar, toolbar, statusbar, headerbar, .titlebar, notebook > header { background: #15172f; color: #e6e8ff; border-color: #262a52; box-shadow: none; }
+menu, .menu, popover, popover.background { background-color: #1a1d3c; border: 1px solid #3a3f73; border-radius: 10px; }
+menuitem:hover, menubar > menuitem:hover, row:hover { background-color: #2c3063; }
+entry { background: #1e2145; border: 1px solid #353a6b; border-radius: 10px; color: #e6e8ff; box-shadow: none; }
+entry:focus { border-color: #b4a7ff; }
+button { background: #222650; border: 1px solid #353a6b; border-radius: 10px; color: #e6e8ff; box-shadow: none; text-shadow: none; }
+button:hover { background: #30356b; }
+button.flat, toolbar button { background: transparent; border-color: transparent; }
+toolbar button:hover, button.flat:hover { background: #2c3063; }
+*:selected, .view:selected, treeview.view:selected, row:selected { background-color: #6f62c9; color: #ffffff; }
+separator, paned > separator { background-color: #262a52; }
+scrollbar, scrollbar trough { background: transparent; border: none; }
+scrollbar slider { background-color: #4b5190; }
+switch:checked, progressbar progress, scale highlight { background: #b4a7ff; border-color: #b4a7ff; }

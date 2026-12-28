@@ -1,0 +1,21 @@
+#!/bin/bash
+k() { printf '<span font="JetBrains Mono" foreground="#b4a7ff">%-27s</span>%s\n' "$1" "$2"; }
+{ k 'Windows (tap)' 'Open the app launcher'
+  k 'Windows + Enter' 'Terminal'
+  k 'Windows + E' 'Files'
+  k 'Windows + A' 'Bring the widgets to the front'
+  k 'Windows + D' 'Monitoring dashboard'
+  k 'Windows + C' 'Close window'
+  k 'Windows + F' 'Full screen'
+  k 'Windows + V' 'Float or tile a window'
+  k 'Windows + arrows' 'Move between windows'
+  k 'Windows + Shift + arrows' 'Move a window'
+  k 'Windows + drag' 'Move (right button: resize)'
+  k 'Windows + 1 to 0' 'Switch workspace'
+  k 'Windows + Shift + 1 to 0' 'Send window to workspace'
+  k 'Alt + Tab' 'Next window'
+  k 'Print Screen' 'Screenshot an area'
+  k 'Windows + L' 'Lock'
+  k 'Windows + Esc' 'Power menu'
+  k 'Windows + M' 'Leave Hyprland'
+} | rofi -dmenu -markup-rows -i -p 'Shortcuts' -theme-str 'window{width:680px;} listview{lines:12;} element-icon{enabled:false;}' -theme-str 'entry{placeholder:"Search shortcuts...";}' >/dev/null

@@ -1,0 +1,8 @@
+{
+  "widget_monitor": "",
+  "weather": {"city": "London", "latitude": 51.507, "longitude": -0.128, "units": "metric"},
+  "services": [],
+  "feed_url": "",
+  "proxmox": {"nodes": {}},
+  "openbot": false
+}

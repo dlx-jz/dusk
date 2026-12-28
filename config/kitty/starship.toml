@@ -1,0 +1,21 @@
+add_newline = true
+format = "$directory$git_branch$git_status$python$nodejs$cmd_duration$line_break$character"
+[directory]
+style = "bold #b4a7ff"
+truncation_length = 3
+[git_branch]
+symbol = ""
+format = "on [$branch]($style) "
+style = "#f59ad0"
+[git_status]
+style = "#fcd38d"
+[python]
+symbol = "py "
+[nodejs]
+symbol = "node "
+[cmd_duration]
+format = "[$duration]($style) "
+style = "#5b6194"
+[character]
+success_symbol = "[❯](bold #67e8f9)"
+error_symbol = "[❯](bold #fb7185)"

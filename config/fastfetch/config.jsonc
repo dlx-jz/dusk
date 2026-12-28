@@ -1,0 +1,5 @@
+{
+  "logo": {"source": "ubuntu_small", "color": {"1": "magenta", "2": "white"}, "padding": {"top": 2, "left": 2, "right": 3}},
+  "display": {"separator": "  ", "color": {"keys": "cyan", "title": "magenta"}},
+  "modules": ["break", "title", "break", {"type": "os", "key": "os    ", "format": "{pretty-name}"}, {"type": "wm", "key": "wm    "}, {"type": "host", "key": "host  "}, {"type": "cpu", "key": "cpu   ", "format": "{name}"}, {"type": "gpu", "key": "gpu   ", "format": "{name}"}, {"type": "memory", "key": "ram   "}, {"type": "disk", "key": "disk  ", "folders": "/:/home"}, {"type": "uptime", "key": "uptime"}, "break", {"type": "colors", "symbol": "circle"}]
+}

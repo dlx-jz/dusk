@@ -1,0 +1,11 @@
+{
+  "bind": "127.0.0.1",
+  "port": 8932,
+  "allow": ["127.0.0.1"],
+  "proxmox": {
+    "nodes": ["pve1.example.lan"],
+    "ssh_user": "root",
+    "ssh_key": "~/.ssh/dusk_readonly",
+    "storage": "local-zfs"
+  }
+}

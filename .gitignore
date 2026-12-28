@@ -1,0 +1,10 @@
+__pycache__/
+*.log
+.env
+*.key
+id_*
+# personal settings never belong in the repository
+settings.json
+feed.json
+openbot-days.json
+ai-usage.json

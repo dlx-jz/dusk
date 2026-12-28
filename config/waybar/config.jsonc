@@ -1,0 +1,18 @@
+{
+  "layer": "top", "position": "top", "height": 38, "spacing": 0,
+  "modules-left": ["custom/apps", "hyprland/window"],
+  "modules-center": ["hyprland/workspaces"],
+  "modules-right": ["cpu", "memory", "tray", "group/status", "clock", "custom/power"],
+  "custom/apps": {"format": "<span font_family='Material Icons' size='13pt'>\ue5c3</span>", "on-click": "~/.config/hypr/scripts/apps.sh", "tooltip-format": "Apps"},
+  "hyprland/window": {"max-length": 48, "separate-outputs": true},
+  "hyprland/workspaces": {"format": "", "persistent-workspaces": {"*": 5}, "on-scroll-up": "hyprctl dispatch workspace e-1", "on-scroll-down": "hyprctl dispatch workspace e+1"},
+  "cpu": {"interval": 2, "format": "<span color='#c9ceff'>CPU</span>  <span font_family='JetBrains Mono'>{icon0}{icon2}{icon4}{icon6}{icon8}{icon10}{icon12}{icon14}</span>", "format-icons": ["▁","▂","▃","▄","▅","▆","▇","█"], "on-click": "hyprctl dispatch togglespecialworkspace dash"},
+  "memory": {"interval": 5, "format": "<span color='#c9ceff'>RAM</span>  {percentage}%", "tooltip-format": "{used:0.1f} of {total:0.1f} GB used", "on-click": "hyprctl dispatch togglespecialworkspace dash"},
+  "tray": {"icon-size": 16, "spacing": 10},
+  "group/status": {"orientation": "horizontal", "modules": ["network", "pulseaudio", "custom/panel"]},
+  "network": {"format-ethernet": "<span font_family='Material Icons' size='12pt'>\ue8be</span>", "format-wifi": "<span font_family='Material Icons' size='12pt'>\ue63e</span>", "format-disconnected": "<span font_family='Material Icons' size='12pt'>\ue648</span>", "tooltip-format": "{ifname}  {ipaddr}"},
+  "pulseaudio": {"format": "<span font_family='Material Icons' size='12pt'>\ue050</span>", "format-muted": "<span font_family='Material Icons' size='12pt'>\ue04f</span>", "tooltip-format": "Volume {volume}%", "on-click": "pavucontrol", "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"},
+  "custom/panel": {"format": "<span font_family='Material Icons' size='12pt'>\ue871</span>", "on-click": "pkill -USR1 -f scripts/panel.py", "tooltip-format": "Bring widgets to the front"},
+  "clock": {"format": "{:%a %b %e   %I:%M %p}", "tooltip-format": "<tt>{calendar}</tt>"},
+  "custom/power": {"format": "<span font_family='Material Icons' size='13pt'>\ue8ac</span>", "on-click": "~/.config/hypr/scripts/power.sh", "tooltip-format": "Power"}
+}

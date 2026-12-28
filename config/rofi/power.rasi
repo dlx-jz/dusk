@@ -1,0 +1,7 @@
+@theme "dusk"
+window { width: 620px; padding: 22px; }
+mainbox { children: [ listview ]; }
+listview { columns: 4; lines: 1; spacing: 14px; }
+element { orientation: vertical; padding: 12px 0px; background-color: #ffffff0f; border-radius: 16px; children: [ element-text ]; }
+element selected { background-color: #b4a7ff52; }
+element-text { horizontal-align: 0.5; vertical-align: 0.5; }

@@ -1,0 +1,18 @@
+font=Inter 11
+anchor=top-right
+width=360
+margin=14
+padding=14,16
+background-color=#11132cb8
+text-color=#e6e8ff
+border-color=#b4a7ff66
+border-size=1
+border-radius=16
+progress-color=over #b4a7ff40
+icon-path=/usr/share/icons/Papirus-Dark
+max-icon-size=44
+default-timeout=6000
+
+[urgency=critical]
+border-color=#f472b6
+default-timeout=0
