@@ -2,6 +2,8 @@ package dev.duskbot.sim;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import dev.duskbot.api.Tile;
+import dev.duskbot.core.MovedFailsafe;
 import dev.duskbot.core.PopupFailsafe;
 import dev.duskbot.core.StateMachine;
 import dev.duskbot.core.StateMachine.Status;
@@ -24,7 +26,7 @@ public class WillowRunTest
 	private StateMachine bot(int level)
 	{
 		return new StateMachine(game, new GatherTask(GatherSpot.DRAYNOR_WILLOWS, level),
-			List.of(new PopupFailsafe(), new StuckFailsafe(StuckFailsafe.DEFAULT_TICKS)), (state, line) -> log.add(line));
+			List.of(new MovedFailsafe(), new PopupFailsafe(), new StuckFailsafe(StuckFailsafe.DEFAULT_TICKS)), (state, line) -> log.add(line));
 	}
 
 	private Status run(int ticks)
@@ -98,6 +100,15 @@ public class WillowRunTest
 		assertTrue(logged("-> ERROR_RECOVERY") > 0);
 		game.rooted = false;
 		assertEquals(Status.DONE, run(PLENTY));
+	}
+
+	@Test
+	public void pausesWhenTheCharacterIsSuddenlyElsewhere()
+	{
+		run(60);
+		game.position = new Tile(3222, 3218, 0);
+		assertEquals(Status.PAUSED, run(PLENTY));
+		assertTrue(bot.reason(), bot.reason().contains("may have died"));
 	}
 
 	@Test

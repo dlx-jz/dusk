@@ -37,8 +37,13 @@ flowchart LR
 | `sim` | Fake world for tests |
 | `server-bridge` | Network link, both sides |
 | `app` | Command line |
+| `connectors` | Add-ons for specific servers |
 
-## Connect your server
+## Play on 2009scape
+
+A ready-made connector is in [`connectors/2009scape`](connectors/2009scape/README.md).
+
+## Connect another server
 
 1. **Write one class** in your server that implements `dev.duskbot.api.Game` for the player to control. `SimGame` is a working example. What your class must do:
    - `read()` returns the current tick, position, inventory, XP and nearby things.
@@ -51,7 +56,7 @@ flowchart LR
    ```
 3. **Put the same token** (16 or more characters) in a file and run:
    ```bash
-   app/build/install/osrs-bot/bin/osrs-bot connect --token-file token.txt --level 40
+   app/build/install/osrs-bot/bin/osrs-bot connect --token-file token.txt --level 40 --spot willows-osrs
    ```
 
 The link is not encrypted. Keep it on one machine or a network you trust.
@@ -59,13 +64,14 @@ The link is not encrypted. Keep it on one machine or a network you trust.
 ## When something goes wrong
 
 - **Stuck:** no change for 30 seconds, or 150 seconds while animating, starts recovery.
+- **Moved suddenly:** a jump too far to have run pauses the bot, because the character probably died.
 - **Unexpected window:** the bot closes it. If it won't close after three tries, the bot pauses.
 - **Repeated trouble:** a fourth recovery without any XP gained pauses the bot. Press Enter to resume, or type `q` to quit.
 - **Lost server:** the bot stops with an error.
 
 ## Add a task
 
-For another tree, rock or fishing spot, add a `GatherSpot` with its names and tiles. For anything else, write a `Task` that supplies a state for each step.
+For another tree, rock or fishing spot, add a `GatherSpot` with its names and tiles, and a name for it in `Main.spot`. For anything else, write a `Task` that supplies a state for each step.
 
 ## Tests
 

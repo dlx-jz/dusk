@@ -1,6 +1,7 @@
 package dev.duskbot.bridge;
 
 import dev.duskbot.api.Game;
+import dev.duskbot.api.GameUnavailableException;
 import java.io.Closeable;
 import java.io.IOException;
 import java.net.InetAddress;
@@ -86,6 +87,10 @@ public class BridgeServer implements Closeable
 			try
 			{
 				reply = handle(request);
+			}
+			catch (GameUnavailableException e)
+			{
+				reply = Message.error(e.getMessage());
 			}
 			catch (RuntimeException e)
 			{

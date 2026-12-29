@@ -39,7 +39,7 @@ public class SimGame implements Game
 	private final List<String> inventory = new ArrayList<>(List.of("Rune axe"));
 	private long tick;
 	private long xpTenths = Levels.xpFor(30) * 10L;
-	private Tile position = new Tile(3104, 3249, 0);
+	Tile position = new Tile(3104, 3249, 0);
 	private Tile destination;
 	/** Tree index, trees.length for the bank, or -1. */
 	private int target = -1;

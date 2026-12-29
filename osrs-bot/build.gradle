@@ -59,3 +59,24 @@ project(':app') {
 		standardInput = System.in
 	}
 }
+
+if (findProject(':2009scape')) {
+	project(':2009scape') {
+		def serverJar = files(providers.gradleProperty('serverJar').get())
+		dependencies {
+			implementation project(':server-bridge')
+			compileOnly serverJar
+		}
+		tasks.named('compileJava') {
+			// the server's annotations are not all on the classpath
+			options.compilerArgs << '-Xlint:-classfile'
+		}
+		tasks.named('jar') {
+			archiveFileName = 'osrs-bot-2009scape.jar'
+			dependsOn ':api:jar', ':server-bridge:jar'
+			// the server already has Gson
+			from project(':api').sourceSets.main.output
+			from project(':server-bridge').sourceSets.main.output
+		}
+	}
+}

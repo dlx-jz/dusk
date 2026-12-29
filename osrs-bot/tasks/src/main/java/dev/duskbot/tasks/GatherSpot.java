@@ -10,6 +10,11 @@ public final class GatherSpot
 		"Willow tree", "Chop down", "Willow logs", new Tile(3088, 3235, 0),
 		"Bank booth", "Bank", new Tile(3092, 3243, 0));
 
+	/** The same place as it was in 2009, when the names were different. */
+	public static final GatherSpot DRAYNOR_WILLOWS_2009 = new GatherSpot("Draynor willows", "Woodcutting",
+		"Willow", "Chop down", "Willow logs", new Tile(3088, 3235, 0),
+		"Bank booth", "Use-quickly", new Tile(3092, 3243, 0));
+
 	final String name;
 	final String skill;
 	final String resource;

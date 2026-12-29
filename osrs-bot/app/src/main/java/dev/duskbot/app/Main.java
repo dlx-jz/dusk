@@ -5,6 +5,7 @@ import dev.duskbot.api.GameState;
 import dev.duskbot.api.GameUnavailableException;
 import dev.duskbot.bridge.BridgeClient;
 import dev.duskbot.core.BotLog;
+import dev.duskbot.core.MovedFailsafe;
 import dev.duskbot.core.PopupFailsafe;
 import dev.duskbot.core.StateMachine;
 import dev.duskbot.core.StateMachine.Status;
@@ -32,8 +33,9 @@ public final class Main
 	private static final String HELP = String.join("\n",
 		"osrs-bot sim [--level 32] [--tick-ms 0]",
 		"    Plays a built-in fake world. Needs no server.",
-		"osrs-bot connect --token-file token.txt [--host 127.0.0.1] [--port 43601] [--level 40]",
+		"osrs-bot connect --token-file token.txt [--host 127.0.0.1] [--port 43601] [--level 40] [--spot willows-2009]",
 		"    Plays on your own server, which must run the bridge add-on.",
+		"    Spots: willows-2009 (2009scape), willows-osrs",
 		"Both also take --log bot.log");
 	private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
@@ -70,29 +72,32 @@ public final class Main
 		{
 			allow(options, "level", "tick-ms", "log");
 			SimGame game = new SimGame(1);
-			int code = play(game, number(options, "level", 32), number(options, "tick-ms", 0), logFile);
+			int code = play(game, GatherSpot.DRAYNOR_WILLOWS, number(options, "level", 32),
+				number(options, "tick-ms", 0), logFile);
 			System.out.println("Logs banked: " + game.banked());
 			return code;
 		}
 		if (mode.equals("connect"))
 		{
-			allow(options, "token-file", "host", "port", "level", "log");
+			allow(options, "token-file", "host", "port", "level", "spot", "log");
 			if (!options.containsKey("token-file"))
 			{
 				throw new IllegalArgumentException("connect needs --token-file");
 			}
+			GatherSpot spot = spot(options.getOrDefault("spot", "willows-2009"));
 			String token = Files.readString(Path.of(options.get("token-file"))).trim();
 			try (BridgeClient game = new BridgeClient(options.getOrDefault("host", "127.0.0.1"),
 				number(options, "port", 43601), token))
 			{
 				// twice per 0.6 second tick, so none is missed. Repeats are ignored
-				return play(game, number(options, "level", 40), 300, logFile);
+				return play(game, spot, number(options, "level", 40), 300, logFile);
 			}
 		}
 		throw new IllegalArgumentException("Choose sim or connect");
 	}
 
-	private static int play(Game game, int level, int waitMs, String logFile) throws IOException, InterruptedException
+	private static int play(Game game, GatherSpot spot, int level, int waitMs, String logFile)
+		throws IOException, InterruptedException
 	{
 		try (PrintWriter file = new PrintWriter(Files.newBufferedWriter(Path.of(logFile),
 			StandardOpenOption.CREATE, StandardOpenOption.APPEND), true))
@@ -103,8 +108,8 @@ public final class Main
 				System.out.println(line);
 				file.println(line);
 			};
-			StateMachine bot = new StateMachine(game, new GatherTask(GatherSpot.DRAYNOR_WILLOWS, level),
-				List.of(new PopupFailsafe(), new StuckFailsafe(StuckFailsafe.DEFAULT_TICKS)), log);
+			StateMachine bot = new StateMachine(game, new GatherTask(spot, level),
+				List.of(new MovedFailsafe(), new PopupFailsafe(), new StuckFailsafe(StuckFailsafe.DEFAULT_TICKS)), log);
 			BufferedReader keys = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
 			while (true)
 			{
@@ -125,6 +130,19 @@ public final class Main
 				}
 				Thread.sleep(waitMs);
 			}
+		}
+	}
+
+	private static GatherSpot spot(String name)
+	{
+		switch (name)
+		{
+			case "willows-2009":
+				return GatherSpot.DRAYNOR_WILLOWS_2009;
+			case "willows-osrs":
+				return GatherSpot.DRAYNOR_WILLOWS;
+			default:
+				throw new IllegalArgumentException("Unknown spot " + name);
 		}
 	}
 

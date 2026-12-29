@@ -1,2 +1,8 @@
 rootProject.name = 'osrs-bot'
 include 'api', 'core', 'tasks', 'sim', 'server-bridge', 'app'
+
+// needs the server's own jar to compile, so it is left out unless you point to one
+if (providers.gradleProperty('serverJar').present) {
+	include '2009scape'
+	project(':2009scape').projectDir = file('connectors/2009scape')
+}
