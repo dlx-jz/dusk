@@ -8,6 +8,25 @@ A dark, neon-edged desktop for [Hyprland](https://hypr.land): a full-width taskb
 
 *The screenshots use made-up sample data. They were taken in a test compositor without blur; on Hyprland the panels are frosted.*
 
+## On a real desktop
+
+Photos from a two-screen setup in daily use. Private parts are blurred.
+
+![Widgets for the computer, homelab and Proxmox cluster](docs/desktop-widgets.png)
+
+![Dusk AI opened over the desktop, before an account is connected](docs/desktop-ai.png)
+
+![The OpenBot app running on Dusk, with an agent working on a drone design](docs/desktop-openbot.png)
+
+### Working with AI agents on this desktop
+
+[OpenBot](https://openbot.run) is a separate app that fits in well here: Dusk shows its status card and keeps it on the taskbar.
+
+1. Install the OpenBot desktop app and open your server in it.
+2. Go to **Server settings > General > Your computer** and turn on **Share this computer with agents**.
+3. To let agents use the mouse and keyboard, turn on **Settings > Computer Use**. You see what they do and can stop them.
+4. For the OpenBot card on the desktop, set `"openbot": true` and a `feed_url` in `settings.json`.
+
 ## What is in it
 
 - **Pages:** the dots at the top are pages, like a phone's home screens. Each one has its own set of widgets
