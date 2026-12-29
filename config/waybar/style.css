@@ -1,21 +1,24 @@
 * { font-family: "Inter"; font-size: 13px; font-weight: 500; min-height: 0; border: none; box-shadow: none; text-shadow: none; }
-window#waybar { background: rgba(17, 19, 44, 0.50); color: #e6e8ff; }
-tooltip { background: rgba(17, 19, 44, 0.95); border: 1px solid rgba(180, 167, 255, 0.35); border-radius: 12px; }
+window#waybar { background: rgba(9, 11, 24, 0.82); border-top: 1px solid rgba(103, 232, 249, 0.55); color: #e6e8ff; }
+tooltip { background: rgba(9, 11, 24, 0.97); border: 1px solid rgba(103, 232, 249, 0.45); border-radius: 6px; }
 tooltip label { color: #e6e8ff; padding: 4px; }
-#custom-apps { padding: 0 14px 0 16px; color: #b4a7ff; }
-#window { color: rgba(230, 232, 255, 0.72); }
-#workspaces { padding: 0; }
-#workspaces button { background: rgba(230, 232, 255, 0.28); min-width: 9px; min-height: 9px; padding: 0; margin: 14px 5px; border-radius: 9px; transition: all 0.25s ease; }
+window#waybar.dots { background: transparent; border: none; }
+#workspaces button { background: rgba(230, 232, 255, 0.28); min-width: 9px; min-height: 9px; padding: 0; margin: 7px 5px 8px; border-radius: 9px; transition: all 0.25s ease; }
 #workspaces button label { font-size: 1px; }
 #workspaces button:not(.empty) { background: rgba(180, 167, 255, 0.75); }
 #workspaces button:hover { background: #67e8f9; }
 #workspaces button.active { background: #ffffff; min-width: 28px; }
-#cpu, #memory { color: #67e8f9; padding: 0 11px; }
-#tray, #status, #clock, #custom-power { background: rgba(230, 232, 255, 0.09); border-radius: 13px; margin: 6px 4px; padding: 0 12px; }
-#status { padding: 0 5px; }
+#workspaces button.urgent { background: #f472b6; }
+#cpu, #memory { font-family: "JetBrains Mono"; font-size: 12px; color: #67e8f9; padding: 0 9px; }
+#cpu.warning, #memory.warning { color: #fcd38d; }
+#cpu.critical, #memory.critical { color: #f472b6; }
+#tray { padding: 0 9px; }
+#status, #clock, #custom-power { border-radius: 5px; margin: 5px 2px; padding: 0 8px; }
+#status { padding: 0 3px; }
 #network, #pulseaudio, #custom-panel { padding: 0 7px; }
-#pulseaudio.muted { color: #f472b6; }
-#custom-panel:hover, #pulseaudio:hover, #custom-apps:hover { color: #67e8f9; }
-#clock { font-weight: 600; }
-#custom-power { margin-right: 10px; padding: 0 9px; color: #f9a8d4; }
+#network.disconnected, #pulseaudio.muted { color: #f472b6; }
+#status:hover, #clock:hover { background: rgba(103, 232, 249, 0.12); }
+#custom-panel:hover, #pulseaudio:hover { color: #67e8f9; }
+#clock { font-family: "JetBrains Mono"; font-size: 12px; }
+#custom-power { margin-right: 6px; color: #f9a8d4; }
 #custom-power:hover { background: rgba(244, 114, 182, 0.35); color: #ffffff; }
