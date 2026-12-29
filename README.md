@@ -6,7 +6,7 @@ A dark, neon-edged desktop for [Hyprland](https://hypr.land): a full-width taskb
 
 ![Dusk desktop with widgets](docs/screenshot.png)
 
-*The screenshots use made-up sample data. They were taken in a test compositor without blur; on Hyprland the panels are frosted.*
+*This picture and the ones in the Dusk AI and Media sections use made-up sample data. They were taken in a test compositor without blur; on Hyprland the panels are frosted.*
 
 ## On a real desktop
 
