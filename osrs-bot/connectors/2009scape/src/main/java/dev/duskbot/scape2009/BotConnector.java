@@ -2,11 +2,7 @@ package dev.duskbot.scape2009;
 
 import core.api.StartupListener;
 import core.api.TickListener;
-import core.game.bots.AIPlayer;
 import core.game.node.entity.player.Player;
-import core.game.node.entity.skill.Skills;
-import core.game.node.item.Item;
-import core.game.world.map.Location;
 import core.game.world.repository.Repository;
 import dev.duskbot.bridge.BridgeServer;
 import java.io.IOException;
@@ -26,9 +22,6 @@ import java.nio.file.Path;
  */
 public class BotConnector implements StartupListener, TickListener
 {
-	private static final Location TEST_START = Location.create(3093, 3243, 0);
-	private static final int ADAMANT_AXE = 1357;
-
 	// the server may create more than one of this class
 	private static ServerGame game;
 
@@ -50,10 +43,11 @@ public class BotConnector implements StartupListener, TickListener
 		try
 		{
 			String token = Files.readString(Path.of(tokenFile)).trim();
+			ScreenText.start();
 			ServerGame created;
 			if (test)
 			{
-				Player character = testCharacter();
+				Player character = TestCharacter.create();
 				created = new ServerGame(() -> character, "The test character is gone");
 			}
 			else
@@ -85,22 +79,5 @@ public class BotConnector implements StartupListener, TickListener
 	{
 		Player player = Repository.getPlayerByName(name);
 		return player != null && player.isPlaying() ? player : null;
-	}
-
-	private static Player testCharacter()
-	{
-		AIPlayer character = new AIPlayer(TEST_START);
-		// before this, the server caps every skill at tutorial levels
-		character.setAttribute("tutorial:complete", true);
-		character.getSkills().setStaticLevel(Skills.WOODCUTTING, 35);
-		// strong enough that the dark wizards by the willows leave it alone
-		for (int skill : new int[] {Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.HITPOINTS})
-		{
-			character.getSkills().setStaticLevel(skill, 60);
-		}
-		character.getSkills().setLifepoints(60);
-		character.getSkills().updateCombatLevel();
-		character.getInventory().add(new Item(ADAMANT_AXE));
-		return character;
 	}
 }

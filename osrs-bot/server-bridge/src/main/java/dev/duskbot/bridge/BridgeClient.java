@@ -95,6 +95,50 @@ public class BridgeClient implements Game, Closeable
 	}
 
 	@Override
+	public Result useOn(String item, int entityKey)
+	{
+		Message m = Message.op("useOn");
+		m.text = item;
+		m.entity = entityKey;
+		return act(m);
+	}
+
+	@Override
+	public Result combine(String item, String other)
+	{
+		Message m = Message.op("combine");
+		m.text = item;
+		m.other = other;
+		return act(m);
+	}
+
+	@Override
+	public Result useItem(String item, String option)
+	{
+		Message m = Message.op("useItem");
+		m.text = item;
+		m.other = option;
+		return act(m);
+	}
+
+	@Override
+	public Result choose(int line)
+	{
+		Message m = Message.op("choose");
+		m.number = line;
+		return act(m);
+	}
+
+	@Override
+	public Result withdraw(String item, int amount)
+	{
+		Message m = Message.op("withdraw");
+		m.text = item;
+		m.number = amount;
+		return act(m);
+	}
+
+	@Override
 	public Result deposit(String item)
 	{
 		Message m = Message.op("deposit");

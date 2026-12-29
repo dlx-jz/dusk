@@ -7,6 +7,9 @@ public enum StateId
 	WALKING,
 	GATHERING,
 	BANKING,
+	/** Making something out of what was gathered or withdrawn. */
+	WORKING,
+	QUESTING,
 	/** Run by the state machine itself. Tasks do not supply it. */
 	ERROR_RECOVERY
 }

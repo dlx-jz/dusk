@@ -10,9 +10,9 @@ import dev.duskbot.core.PopupFailsafe;
 import dev.duskbot.core.StateMachine;
 import dev.duskbot.core.StateMachine.Status;
 import dev.duskbot.core.StuckFailsafe;
+import dev.duskbot.core.Task;
 import dev.duskbot.sim.SimGame;
-import dev.duskbot.tasks.GatherSpot;
-import dev.duskbot.tasks.GatherTask;
+import dev.duskbot.tasks.Jobs;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -33,10 +33,11 @@ public final class Main
 	private static final String HELP = String.join("\n",
 		"osrs-bot sim [--level 32] [--tick-ms 0]",
 		"    Plays a built-in fake world. Needs no server.",
-		"osrs-bot connect --token-file token.txt [--host 127.0.0.1] [--port 43601] [--level 40] [--spot willows-2009]",
+		"osrs-bot connect --token-file token.txt [--host 127.0.0.1] [--port 43601] [--task willows] [--level 40]",
 		"    Plays on your own server, which must run the bridge add-on.",
-		"    Spots: willows-2009 (2009scape), willows-osrs",
-		"Both also take --log bot.log");
+		"osrs-bot tasks",
+		"    Lists the skills and quests that --task takes. Quests ignore --level.",
+		"sim and connect also take --log bot.log");
 	private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
 	private Main()
@@ -72,32 +73,36 @@ public final class Main
 		{
 			allow(options, "level", "tick-ms", "log");
 			SimGame game = new SimGame(1);
-			int code = play(game, GatherSpot.DRAYNOR_WILLOWS, number(options, "level", 32),
+			int code = play(game, Jobs.create("willows-osrs", number(options, "level", 32)),
 				number(options, "tick-ms", 0), logFile);
 			System.out.println("Logs banked: " + game.banked());
 			return code;
 		}
 		if (mode.equals("connect"))
 		{
-			allow(options, "token-file", "host", "port", "level", "spot", "log");
+			allow(options, "token-file", "host", "port", "level", "task", "log");
 			if (!options.containsKey("token-file"))
 			{
 				throw new IllegalArgumentException("connect needs --token-file");
 			}
-			GatherSpot spot = spot(options.getOrDefault("spot", "willows-2009"));
+			Task task = Jobs.create(options.getOrDefault("task", "willows"), number(options, "level", 40));
 			String token = Files.readString(Path.of(options.get("token-file"))).trim();
 			try (BridgeClient game = new BridgeClient(options.getOrDefault("host", "127.0.0.1"),
 				number(options, "port", 43601), token))
 			{
 				// twice per 0.6 second tick, so none is missed. Repeats are ignored
-				return play(game, spot, number(options, "level", 40), 300, logFile);
+				return play(game, task, 300, logFile);
 			}
 		}
-		throw new IllegalArgumentException("Choose sim or connect");
+		if (mode.equals("tasks"))
+		{
+			System.out.print(Jobs.list());
+			return 0;
+		}
+		throw new IllegalArgumentException("Choose sim, connect or tasks");
 	}
 
-	private static int play(Game game, GatherSpot spot, int level, int waitMs, String logFile)
-		throws IOException, InterruptedException
+	private static int play(Game game, Task task, int waitMs, String logFile) throws IOException, InterruptedException
 	{
 		try (PrintWriter file = new PrintWriter(Files.newBufferedWriter(Path.of(logFile),
 			StandardOpenOption.CREATE, StandardOpenOption.APPEND), true))
@@ -108,7 +113,7 @@ public final class Main
 				System.out.println(line);
 				file.println(line);
 			};
-			StateMachine bot = new StateMachine(game, new GatherTask(spot, level),
+			StateMachine bot = new StateMachine(game, task,
 				List.of(new MovedFailsafe(), new PopupFailsafe(), new StuckFailsafe(StuckFailsafe.DEFAULT_TICKS)), log);
 			BufferedReader keys = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
 			while (true)
@@ -130,19 +135,6 @@ public final class Main
 				}
 				Thread.sleep(waitMs);
 			}
-		}
-	}
-
-	private static GatherSpot spot(String name)
-	{
-		switch (name)
-		{
-			case "willows-2009":
-				return GatherSpot.DRAYNOR_WILLOWS_2009;
-			case "willows-osrs":
-				return GatherSpot.DRAYNOR_WILLOWS;
-			default:
-				throw new IllegalArgumentException("Unknown spot " + name);
 		}
 	}
 

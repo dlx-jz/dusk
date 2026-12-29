@@ -7,6 +7,16 @@ public interface Failsafe
 {
 	Verdict check(GameState game);
 
+	/** Called when the task says that nothing should be changing right now. */
+	default void waiting()
+	{
+	}
+
+	/** Called when the bot uses a menu option, before it takes effect. */
+	default void interacted(GameState game, String option)
+	{
+	}
+
 	/** Called after recovery, so old evidence is not held against the fresh start. */
 	default void reset()
 	{

@@ -1,19 +1,14 @@
 package dev.duskbot.scape2009;
 
-import core.game.component.Component;
 import core.game.container.impl.BankContainer;
-import core.game.interaction.MovementPulse;
 import core.game.interaction.Option;
 import core.game.node.Node;
 import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
-import core.game.node.entity.player.link.InterfaceManager;
-import core.game.node.entity.skill.Skills;
 import core.game.node.item.Item;
 import core.game.node.scenery.Scenery;
-import core.game.world.GameWorld;
 import core.game.node.scenery.Layer;
-import core.game.world.map.Location;
+import core.game.node.item.GroundItem;
 import core.game.world.map.RegionManager;
 import core.net.packet.PacketProcessor;
 import core.net.packet.in.Packet;
@@ -24,9 +19,7 @@ import dev.duskbot.api.GameUnavailableException;
 import dev.duskbot.api.Result;
 import dev.duskbot.api.Tile;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -43,10 +36,9 @@ import java.util.function.Supplier;
  */
 class ServerGame implements Game
 {
-	private static final int SIGHT = 12;
-	/** Objects can be several tiles wide and are measured from their corner. */
-	private static final int TOUCHING = 5;
-	private static final int LEVEL_UP_BOX = 740;
+	private static final int INVENTORY = 149;
+	/** Running drains energy, and starting with none left would only stutter. */
+	private static final int RUN_ENERGY = 10;
 	private static final int REPLY_SECONDS = 5;
 
 	private final Supplier<Player> finder;
@@ -54,6 +46,7 @@ class ServerGame implements Game
 	private final Queue<Job> jobs = new ConcurrentLinkedQueue<>();
 	/** Sent last tick. The server has acted on them once the next tick comes. */
 	private final List<Job> sent = new ArrayList<>();
+	private final Look look = new Look();
 	private volatile GameState latest;
 
 	/** @param missing message for when the player is not there */
@@ -80,7 +73,7 @@ class ServerGame implements Game
 	{
 		Player player = finder.get();
 		boolean acted = !sent.isEmpty();
-		latest = player == null ? null : look(player, acted);
+		latest = player == null ? null : look.at(player, acted);
 		sent.forEach(job -> job.reply.complete(job.result));
 		sent.clear();
 
@@ -123,7 +116,8 @@ class ServerGame implements Game
 			{
 				return Result.refused("that is on another floor");
 			}
-			PacketProcessor.enqueue(new Packet.WorldspaceWalk(player, tile.x, tile.y, false));
+			PacketProcessor.enqueue(new Packet.WorldspaceWalk(player, tile.x, tile.y,
+				player.getSettings().getRunEnergy() > RUN_ENERGY));
 			return Result.ok();
 		});
 	}
@@ -131,7 +125,115 @@ class ServerGame implements Game
 	@Override
 	public Result interact(int key, String option)
 	{
-		return onGameThread(player -> key < 0 ? clickNpc(player, -key, option) : clickScenery(player, key, option));
+		return onGameThread(player ->
+		{
+			GroundItem item = look.groundItem(key);
+			if (item != null)
+			{
+				return clickGroundItem(player, item, option);
+			}
+			return key < 0 ? clickNpc(player, -key, option) : clickScenery(player, key, option);
+		});
+	}
+
+	@Override
+	public Result useOn(String item, int key)
+	{
+		return onGameThread(player ->
+		{
+			int slot = slotOf(player, item, -1);
+			if (slot < 0)
+			{
+				return Result.refused("no " + item + " in the inventory");
+			}
+			int id = player.getInventory().get(slot).getId();
+			if (key < 0)
+			{
+				PacketProcessor.enqueue(new Packet.UseWithNpc(player, id, -key, INVENTORY, slot));
+				return Result.ok();
+			}
+			int x = key >> 14;
+			int y = key & 0x3FFF;
+			Scenery scenery = RegionManager.getObject(x, y, player.getLocation().getZ());
+			if (scenery == null)
+			{
+				return Result.refused("it is gone");
+			}
+			PacketProcessor.enqueue(new Packet.UseWithScenery(player, id, slot, scenery.getId(), x, y));
+			return Result.ok();
+		});
+	}
+
+	@Override
+	public Result combine(String item, String other)
+	{
+		return onGameThread(player ->
+		{
+			int slot = slotOf(player, item, -1);
+			int with = slotOf(player, other, slot);
+			if (slot < 0 || with < 0)
+			{
+				return Result.refused("needs " + item + " and " + other + " in the inventory");
+			}
+			PacketProcessor.enqueue(new Packet.UseWithItem(player, player.getInventory().get(slot).getId(),
+				player.getInventory().get(with).getId(), slot, with, INVENTORY, INVENTORY, 0, 0));
+			return Result.ok();
+		});
+	}
+
+	@Override
+	public Result useItem(String item, String wanted)
+	{
+		return onGameThread(player ->
+		{
+			int slot = slotOf(player, item, -1);
+			Item held = slot < 0 ? null : player.getInventory().get(slot);
+			Option option = held == null ? null : option(held, wanted);
+			if (option == null)
+			{
+				return Result.refused("no " + item + " to " + wanted);
+			}
+			PacketProcessor.enqueue(new Packet.ItemAction(player, option.getIndex(), held.getId(), slot, INVENTORY, 0));
+			return Result.ok();
+		});
+	}
+
+	@Override
+	public Result choose(int line)
+	{
+		return onGameThread(player ->
+		{
+			Menu menu = Menu.open(player);
+			if (menu == null || line < 0 || line >= Math.max(1, menu.lines()))
+			{
+				return Result.refused("there is no such choice");
+			}
+			PacketProcessor.enqueue(menu.choose(player, line));
+			return Result.ok();
+		});
+	}
+
+	@Override
+	public Result withdraw(String item, int amount)
+	{
+		return onGameThread(player ->
+		{
+			BankContainer bank = player.getBank();
+			if (!bank.isOpen())
+			{
+				return Result.refused("the bank is closed");
+			}
+			for (int slot = 0; slot < bank.capacity(); slot++)
+			{
+				Item stored = bank.get(slot);
+				if (stored != null && stored.getName().equalsIgnoreCase(item))
+				{
+					bank.takeItem(slot, Math.min(amount, stored.getAmount()));
+					return Result.ok();
+				}
+			}
+			return Result.refused("no " + item + " in the bank");
+		});
 	}
 
 	@Override
@@ -213,9 +315,35 @@ class ServerGame implements Game
 		return Result.refused("nothing there to " + wanted);
 	}
 
+	private static Result clickGroundItem(Player player, GroundItem item, String wanted)
+	{
+		Option option = option(item, wanted);
+		if (option == null)
+		{
+			return Result.refused("cannot " + wanted + " that");
+		}
+		PacketProcessor.enqueue(new Packet.GroundItemAction(player, option.getIndex(), item.getId(),
+			item.getLocation().getX(), item.getLocation().getY()));
+		return Result.ok();
+	}
+
+	/** Skips one slot, for using two of the same item together. */
+	private static int slotOf(Player player, String item, int skip)
+	{
+		for (int slot = 0; slot < player.getInventory().capacity(); slot++)
+		{
+			Item held = player.getInventory().get(slot);
+			if (slot != skip && held != null && held.getName().equalsIgnoreCase(item))
+			{
+				return slot;
+			}
+		}
+		return -1;
+	}
+
 	private static Result clickNpc(Player player, int index, String wanted)
 	{
-		for (NPC npc : RegionManager.getLocalNPCs(player.getLocation(), SIGHT))
+		for (NPC npc : RegionManager.getLocalNPCs(player.getLocation(), Look.SIGHT))
 		{
 			if (npc.getIndex() == index)
 			{
@@ -231,123 +359,15 @@ class ServerGame implements Game
 		return Result.refused("it is gone");
 	}
 
-	/** The server writes the same option as "Chop down" or "Chop-down", so treat them alike. */
 	private static Option option(Node node, String wanted)
 	{
 		for (Option option : node.getInteraction().getOptions())
 		{
-			if (option != null && plain(option.getName()).equals(plain(wanted)))
+			if (option != null && Entity.sameOption(option.getName(), wanted))
 			{
 				return option;
 			}
 		}
 		return null;
-	}
-
-	private static String plain(String option)
-	{
-		return option.toLowerCase().replace('-', ' ');
-	}
-
-	private static GameState look(Player player, boolean acted)
-	{
-		Location here = player.getLocation();
-		List<String> inventory = new ArrayList<>();
-		for (Item item : player.getInventory().toArray())
-		{
-			if (item != null)
-			{
-				inventory.add(item.getName());
-			}
-		}
-		Map<String, Integer> xp = new HashMap<>();
-		for (int i = 0; i < Skills.SKILL_NAME.length; i++)
-		{
-			xp.put(Skills.SKILL_NAME[i], (int) player.getSkills().getExperience(i));
-		}
-
-		// an action needs one tick before its walking shows
-		boolean moving = acted || player.getWalkingQueue().isMoving()
-			|| player.getPulseManager().hasPulseRunning() && player.getPulseManager().getCurrent() instanceof MovementPulse;
-		boolean working = player.getAnimator().isAnimating() || usingSomethingNear(player);
-		return new GameState(GameWorld.getTicks(), new Tile(here.getX(), here.getY(), here.getZ()), moving, working,
-			player.getBank().isOpen(), inventory, xp, nearby(player), popup(player));
-	}
-
-	/** The server can keep an old target after the player is moved away, so the distance matters. */
-	private static boolean usingSomethingNear(Player player)
-	{
-		Node target = player.scripts.getInteractTarget();
-		return player.scripts.getActiveScript() != null && target != null && target.isActive()
-			&& target.getLocation().getDistance(player.getLocation()) <= TOUCHING;
-	}
-
-	private static List<Entity> nearby(Player player)
-	{
-		Location here = player.getLocation();
-		List<Entity> out = new ArrayList<>();
-		for (int x = here.getX() - SIGHT; x <= here.getX() + SIGHT; x++)
-		{
-			for (int y = here.getY() - SIGHT; y <= here.getY() + SIGHT; y++)
-			{
-				for (Layer layer : Layer.values())
-				{
-					Scenery scenery = RegionManager.getObject(x, y, here.getZ(), layer);
-					if (scenery == null || !scenery.isActive() || scenery.getLocation().getX() != x
-						|| scenery.getLocation().getY() != y)
-					{
-						continue;
-					}
-					Scenery shown = scenery.getChild(player);
-					if (usable(shown))
-					{
-						// map positions fit in 14 bits each
-						out.add(new Entity(x << 14 | y, shown.getName(), new Tile(x, y, here.getZ())));
-					}
-				}
-			}
-		}
-		for (NPC npc : RegionManager.getLocalNPCs(here, SIGHT))
-		{
-			Location at = npc.getLocation();
-			if (usable(npc.getShownNPC(player)))
-			{
-				out.add(new Entity(-npc.getIndex(), npc.getName(), new Tile(at.getX(), at.getY(), at.getZ())));
-			}
-		}
-		return out;
-	}
-
-	private static boolean usable(Node node)
-	{
-		if (node.getName() == null || node.getName().equals("null"))
-		{
-			return false;
-		}
-		for (Option option : node.getInteraction().getOptions())
-		{
-			if (option != null)
-			{
-				return true;
-			}
-		}
-		return false;
-	}
-
-	/** The bank is expected, so it does not count. */
-	private static String popup(Player player)
-	{
-		if (!player.hasModalOpen() || player.getBank().isOpen())
-		{
-			return null;
-		}
-		Component chatbox = player.getInterfaceManager().getChatbox();
-		if (chatbox != null && chatbox.getId() == LEVEL_UP_BOX)
-		{
-			return "Level up";
-		}
-		Component window = player.getInterfaceManager().getOpened();
-		return window != null ? "window " + window.getId()
-			: chatbox != null && chatbox.getId() != InterfaceManager.DEFAULT_CHATBOX ? "message box " + chatbox.getId() : "window";
 	}
 }

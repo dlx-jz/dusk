@@ -46,6 +46,12 @@ public class StuckFailsafe implements Failsafe
 	}
 
 	@Override
+	public void waiting()
+	{
+		reset();
+	}
+
+	@Override
 	public void reset()
 	{
 		lastChange = -1;

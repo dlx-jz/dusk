@@ -5,7 +5,8 @@ import dev.duskbot.api.Tile;
 
 /**
  * Pauses when the character is suddenly somewhere it could not have run to.
- * That usually means it died, and carrying on could lose more items.
+ * That usually means it died, and carrying on could lose more items. Stairs and
+ * ladders also move it far at once, so those are allowed.
  */
 public class MovedFailsafe implements Failsafe
 {
@@ -13,8 +14,12 @@ public class MovedFailsafe implements Failsafe
 	/** Allows for a step landing on either side of a reading. */
 	private static final int SLACK = 2;
 
+	/** Longest walk to a ladder that was clicked, in ticks. */
+	private static final int CLIMB_TICKS = 30;
+
 	private Tile position;
 	private long tick;
+	private long climbUntil = -1;
 
 	@Override
 	public Verdict check(GameState game)
@@ -28,8 +33,19 @@ public class MovedFailsafe implements Failsafe
 		{
 			return Verdict.CONTINUE;
 		}
+		if (tick <= climbUntil)
+		{
+			climbUntil = -1;
+			return Verdict.CONTINUE;
+		}
 		return new Verdict(Verdict.Kind.PAUSE, "moved suddenly from " + before + " to " + position
 			+ ", so the character may have died");
+	}
+
+	@Override
+	public void interacted(GameState game, String option)
+	{
+		climbUntil = option.toLowerCase().startsWith("climb") ? game.tick + CLIMB_TICKS : -1;
 	}
 
 	@Override

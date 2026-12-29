@@ -109,25 +109,28 @@ public class BridgeServer implements Closeable
 				reply.state = game.read();
 				break;
 			case "walk":
-				if (request.tile == null)
-				{
-					return Message.error("walk needs a tile");
-				}
-				reply.result = game.walkTo(request.tile);
+				reply.result = game.walkTo(need(request.tile));
 				break;
 			case "interact":
-				if (request.entity == null || request.text == null)
-				{
-					return Message.error("interact needs an entity and an option");
-				}
-				reply.result = game.interact(request.entity, request.text);
+				reply.result = game.interact(need(request.entity), need(request.text));
+				break;
+			case "useOn":
+				reply.result = game.useOn(need(request.text), need(request.entity));
+				break;
+			case "combine":
+				reply.result = game.combine(need(request.text), need(request.other));
+				break;
+			case "useItem":
+				reply.result = game.useItem(need(request.text), need(request.other));
+				break;
+			case "choose":
+				reply.result = game.choose(need(request.number));
 				break;
 			case "deposit":
-				if (request.text == null)
-				{
-					return Message.error("deposit needs an item");
-				}
-				reply.result = game.deposit(request.text);
+				reply.result = game.deposit(need(request.text));
+				break;
+			case "withdraw":
+				reply.result = game.withdraw(need(request.text), need(request.number));
 				break;
 			case "close":
 				reply.result = game.closePopup();
@@ -136,6 +139,15 @@ public class BridgeServer implements Closeable
 				return Message.error("unknown request");
 		}
 		return reply;
+	}
+
+	private static <T> T need(T value)
+	{
+		if (value == null)
+		{
+			throw new GameUnavailableException("the request is missing something", null);
+		}
+		return value;
 	}
 
 	@Override

@@ -75,15 +75,22 @@ public class SimGame implements Game
 		{
 			if (standing(i) && trees[i].distance(position) <= SIGHT)
 			{
-				nearby.add(new Entity(i, "Willow tree", trees[i]));
+				nearby.add(new Entity(i, 1, "Willow tree", trees[i], List.of("Chop down")));
 			}
 		}
 		if (booth.distance(position) <= SIGHT)
 		{
-			nearby.add(new Entity(trees.length, "Bank booth", booth));
+			nearby.add(new Entity(trees.length, 2, "Bank booth", booth, List.of("Bank")));
 		}
-		return new GameState(tick, position, destination != null, chopping, bankOpen, new ArrayList<>(inventory),
-			Map.of("Woodcutting", (int) (xpTenths / 10)), nearby, popup);
+		GameState.Builder state = new GameState.Builder(tick, position);
+		state.moving = destination != null;
+		state.animating = chopping;
+		state.bankOpen = bankOpen;
+		state.inventory = new ArrayList<>(inventory);
+		state.xp = Map.of("Woodcutting", (int) (xpTenths / 10));
+		state.nearby = nearby;
+		state.popup = popup;
+		return state.build();
 	}
 
 	private void step()
@@ -186,6 +193,36 @@ public class SimGame implements Game
 		inventory.removeIf(item::equals);
 		banked += before - inventory.size();
 		return Result.ok();
+	}
+
+	@Override
+	public Result useOn(String item, int key)
+	{
+		return Result.refused("not in this world");
+	}
+
+	@Override
+	public Result combine(String item, String other)
+	{
+		return Result.refused("not in this world");
+	}
+
+	@Override
+	public Result useItem(String item, String option)
+	{
+		return Result.refused("not in this world");
+	}
+
+	@Override
+	public Result choose(int line)
+	{
+		return Result.refused("no menu is open");
+	}
+
+	@Override
+	public Result withdraw(String item, int amount)
+	{
+		return Result.refused("not in this world");
 	}
 
 	@Override

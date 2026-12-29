@@ -76,7 +76,7 @@ public class StateMachine
 			return end(Status.DONE, "task complete", now);
 		}
 
-		Actions actions = new LoggedActions(game, log, now);
+		Actions actions = new LoggedActions(game, log, now, failsafes);
 		if (current == StateId.ERROR_RECOVERY)
 		{
 			return recover(now, actions);
@@ -107,6 +107,10 @@ public class StateMachine
 		if (next.pauseReason != null)
 		{
 			return end(Status.PAUSED, next.pauseReason, now);
+		}
+		if (next.waiting)
+		{
+			failsafes.forEach(Failsafe::waiting);
 		}
 		if (next.state != null && next.state != current)
 		{

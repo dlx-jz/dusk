@@ -1,46 +1,26 @@
 package dev.duskbot.tasks;
 
 import dev.duskbot.api.Actions;
-import dev.duskbot.api.Entity;
 import dev.duskbot.api.GameState;
-import dev.duskbot.api.Levels;
-import dev.duskbot.api.Tile;
 import dev.duskbot.core.Next;
 import dev.duskbot.core.State;
 import dev.duskbot.core.StateId;
-import dev.duskbot.core.Task;
 import java.util.Map;
 import java.util.Optional;
 
 /** Gathers one resource, banks it when the inventory is full, and stops at a level. */
-public class GatherTask implements Task
+public class GatherTask extends SkillTask
 {
 	/** Close enough to see and use things at a place. */
 	private static final int ARRIVED = 6;
 
 	private final GatherSpot spot;
-	private final int targetLevel;
+	private final Targets targets = new Targets();
 
 	public GatherTask(GatherSpot spot, int targetLevel)
 	{
-		if (targetLevel < 2 || targetLevel > 99)
-		{
-			throw new IllegalArgumentException("Level must be from 2 to 99");
-		}
+		super(spot.name, spot.skill, targetLevel);
 		this.spot = spot;
-		this.targetLevel = targetLevel;
-	}
-
-	@Override
-	public String name()
-	{
-		return spot.name + " to level " + targetLevel;
-	}
-
-	@Override
-	public boolean isComplete(GameState game)
-	{
-		return game.xp(spot.skill) >= Levels.xpFor(targetLevel);
 	}
 
 	@Override
@@ -53,63 +33,57 @@ public class GatherTask implements Task
 			StateId.BANKING, this::bank);
 	}
 
+	private Optional<String> load(GameState game)
+	{
+		return spot.items.stream().filter(game::has).findFirst();
+	}
+
 	private Next decide(GameState game, Actions actions)
 	{
-		if (game.inventoryFull() && game.count(spot.item) == 0)
+		if (!game.inventoryFull())
 		{
-			return Next.pause("the inventory is full of other items");
+			return Next.go(StateId.WALKING);
 		}
-		return Next.go(StateId.WALKING);
+		return load(game).isPresent() ? Next.go(StateId.BANKING) : Next.pause("the inventory is full of other items");
 	}
 
 	private Next walk(GameState game, Actions actions)
 	{
-		boolean toBank = game.inventoryFull();
-		Tile goal = toBank ? spot.bankPlace : spot.place;
-		if (game.position.distance(goal) <= ARRIVED)
-		{
-			return Next.go(toBank ? StateId.BANKING : StateId.GATHERING);
-		}
-		if (!game.moving)
-		{
-			actions.walkTo(goal);
-		}
-		return Next.stay();
+		Next onTheWay = walker.go(game, actions, spot.place, ARRIVED);
+		return onTheWay != null ? onTheWay : Next.go(StateId.GATHERING);
 	}
 
 	private Next gather(GameState game, Actions actions)
 	{
 		if (game.inventoryFull())
 		{
-			return Next.go(StateId.WALKING);
+			return Next.go(StateId.IDLE);
 		}
-		if (!game.animating && !game.moving)
+		if (game.menu != null)
 		{
-			// none standing means they are regrowing, so wait
-			game.nearest(spot.resource).ifPresent(e -> actions.interact(e.key, spot.option));
+			actions.closePopup();
+		}
+		else if (game.free())
+		{
+			// none there means they are regrowing, so wait
+			targets.pick(game, spot.resource).ifPresent(e -> actions.interact(e.key, spot.option));
 		}
 		return Next.stay();
 	}
 
 	private Next bank(GameState game, Actions actions)
 	{
-		if (game.count(spot.item) == 0)
+		Optional<String> load = load(game);
+		if (load.isEmpty())
 		{
 			return Next.go(StateId.IDLE);
 		}
-		if (game.bankOpen)
+		Next onTheWay = spot.bank.open(game, actions, walker);
+		if (onTheWay != null)
 		{
-			actions.deposit(spot.item);
+			return onTheWay;
 		}
-		else if (!game.moving)
-		{
-			Optional<Entity> booth = game.nearest(spot.bank);
-			if (booth.isEmpty())
-			{
-				return Next.pause("no " + spot.bank + " here");
-			}
-			actions.interact(booth.get().key, spot.bankOption);
-		}
+		actions.deposit(load.get());
 		return Next.stay();
 	}
 }

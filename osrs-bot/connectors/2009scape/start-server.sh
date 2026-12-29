@@ -5,12 +5,13 @@ set -euo pipefail
 
 usage() {
 	cat <<'HELP'
-Usage: start-server.sh <2009scape folder> (--test | --player NAME) [--config FILE]
+Usage: start-server.sh <2009scape folder> (--test | --player NAME) [--config FILE] [--port N]
 
   --test          control a temporary character that is never saved
   --player NAME   control this character while it is logged in
   --config FILE   server settings, relative to its Server folder
                   (default: worldprops/default.conf)
+  --port N        where the bot connects (default: 43601)
 
 Needs Java 11. Set JAVA_HOME if it is not your default Java.
 HELP
@@ -25,11 +26,13 @@ shift
 
 who=()
 config=worldprops/default.conf
+port=43601
 while [ $# -gt 0 ]; do
 	case $1 in
 		--test) who=(-Dduskbot.testCharacter=true) ;;
 		--player) [ $# -ge 2 ] || usage; who=("-Dduskbot.player=$2"); shift ;;
 		--config) [ $# -ge 2 ] || usage; config=$2; shift ;;
+		--port) [ $# -ge 2 ] || usage; port=$2; shift ;;
 		*) usage ;;
 	esac
 	shift
@@ -61,5 +64,5 @@ if [ ! -f "$token" ]; then
 fi
 
 cd "$scape/Server"
-exec "$java" "-Dduskbot.tokenFile=$token" "${who[@]}" -Dnashorn.args=--no-deprecation-warning \
+exec "$java" "-Dduskbot.tokenFile=$token" "${who[@]}" "-Dduskbot.port=$port" -Dnashorn.args=--no-deprecation-warning \
 	-cp "$here/build/libs/osrs-bot-2009scape.jar:$server" core.Server "$config"

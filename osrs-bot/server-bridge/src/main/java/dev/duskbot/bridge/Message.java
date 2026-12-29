@@ -7,17 +7,19 @@ import dev.duskbot.api.Tile;
 /** One line of JSON, in either direction. Unused fields are left out. */
 final class Message
 {
-	static final int VERSION = 1;
+	static final int VERSION = 2;
 	/** Longest accepted line, so a bad client cannot fill the server's memory. */
 	static final int MAX_LINE = 1 << 20;
 
-	/** hello, read, walk, interact, deposit or close. */
+	/** hello, read, or the name of one of the actions. */
 	String op;
 	Integer version;
 	String token;
 	Tile tile;
 	Integer entity;
 	String text;
+	String other;
+	Integer number;
 
 	GameState state;
 	Result result;
