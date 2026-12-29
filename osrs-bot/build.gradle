@@ -1,0 +1,61 @@
+subprojects {
+	apply plugin: 'java-library'
+
+	repositories {
+		mavenCentral()
+	}
+
+	dependencies {
+		testImplementation 'junit:junit:4.13.2'
+	}
+
+	tasks.withType(JavaCompile).configureEach {
+		options.encoding = 'UTF-8'
+		options.release.set(11)
+		options.compilerArgs << '-Xlint:all'
+	}
+}
+
+project(':core') {
+	dependencies {
+		api project(':api')
+	}
+}
+
+project(':tasks') {
+	dependencies {
+		api project(':core')
+	}
+}
+
+project(':sim') {
+	dependencies {
+		api project(':api')
+		testImplementation project(':tasks')
+	}
+}
+
+project(':server-bridge') {
+	dependencies {
+		api project(':api')
+		implementation 'com.google.code.gson:gson:2.11.0'
+		testImplementation project(':sim')
+		testImplementation project(':tasks')
+	}
+}
+
+project(':app') {
+	apply plugin: 'application'
+	dependencies {
+		implementation project(':tasks')
+		implementation project(':sim')
+		implementation project(':server-bridge')
+	}
+	application {
+		mainClass = 'dev.duskbot.app.Main'
+		applicationName = 'osrs-bot'
+	}
+	tasks.named('run') {
+		standardInput = System.in
+	}
+}
