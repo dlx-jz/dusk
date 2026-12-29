@@ -4,12 +4,15 @@
   font: "Inter 12";
 }
 window {
-  width: 600px;
-  background-color: #11132ca8;
-  border: 1px;
-  border-color: #b4a7ff4d;
-  border-radius: 22px;
-  padding: 16px;
+  location: south;
+  anchor: south;
+  y-offset: -58px;
+  width: 660px;
+  background-color: #090b18e6;
+  border: 2px 1px 1px 1px;
+  border-color: #67e8f973;
+  border-radius: 6px;
+  padding: 18px;
 }
 mainbox {
   spacing: 14px;
@@ -17,16 +20,16 @@ mainbox {
 }
 inputbar {
   background-color: #ffffff14;
-  border-radius: 14px;
+  border-radius: 4px;
   padding: 13px 16px;
   spacing: 12px;
   children: [ textbox-search, entry ];
 }
 textbox-search {
   expand: false;
-  str: "";
-  font: "Material Icons 16";
-  text-color: #b4a7ff;
+  str: "└─$";
+  font: "JetBrains Mono Bold 12";
+  text-color: #67e8f9;
   vertical-align: 0.5;
 }
 entry {
@@ -36,26 +39,30 @@ entry {
   vertical-align: 0.5;
 }
 listview {
-  lines: 7;
-  columns: 1;
-  spacing: 4px;
+  lines: 4;
+  columns: 5;
+  spacing: 6px;
   scrollbar: false;
   fixed-height: true;
 }
 element {
-  padding: 9px 12px;
-  spacing: 14px;
-  border-radius: 12px;
+  orientation: vertical;
+  padding: 12px 6px;
+  spacing: 8px;
+  border-radius: 4px;
   cursor: pointer;
 }
 element selected {
-  background-color: #b4a7ff3d;
+  background-color: #67e8f930;
 }
 element-icon {
-  size: 30px;
+  size: 40px;
+  horizontal-align: 0.5;
 }
 element-text {
+  horizontal-align: 0.5;
   vertical-align: 0.5;
+  font: "Inter 10";
   text-color: inherit;
   highlight: bold #67e8f9;
 }

@@ -1,9 +1,9 @@
 #!/bin/bash
 # Shows Dusk with made-up data in a throwaway Hyprland window and saves a screenshot.
-# Your own session and config are not changed. Usage: ./preview.sh [screenshot.png]
+# Your own session and config are not changed. Usage: ./preview.sh [screenshot.png] [page 1-5]
 R=$(cd "$(dirname "$0")" && pwd)
 [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ] || { echo "Run this from a terminal inside Hyprland."; exit 1; }
-SHOT=$(realpath -m "${1:-$R/docs/preview.png}"); T=$(mktemp -d); H=$XDG_RUNTIME_DIR/hypr; LIVE=$HYPRLAND_INSTANCE_SIGNATURE
+PAGE=${2:-1}; SHOT=$(realpath -m "${1:-$R/docs/preview.png}"); T=$(mktemp -d); H=$XDG_RUNTIME_DIR/hypr; LIVE=$HYPRLAND_INSTANCE_SIGNATURE
 K=(); P=; N=
 cleanup() {
   [ ${#K[@]} -gt 0 ] && kill "${K[@]}" 2>/dev/null
@@ -32,12 +32,12 @@ W=$(h instances -j | python3 -c "import json,sys;print([i['wl_socket'] for i in 
 h output create headless DUSK >/dev/null; sleep 1; h dispatch focusmonitor DUSK >/dev/null
 echo "config errors: [$(h configerrors)]"
 
-run() { env HYPRLAND_INSTANCE_SIGNATURE="$N" WAYLAND_DISPLAY="$W" PATH="$T/bin:$PATH" DUSK_MAIN=DUSK DUSK_SETTINGS="$T/settings.json" DUSK_PINS="$T/pins.json" "$@"; }
+run() { env HYPRLAND_INSTANCE_SIGNATURE="$N" WAYLAND_DISPLAY="$W" PATH="$T/bin:$PATH" DUSK_MAIN=DUSK DUSK_SETTINGS="$T/settings.json" DUSK_PINS="$T/pins.json" \
+  DUSK_PAGES="$T/pages.json" DUSK_MEDIA="$T/media.json" DUSK_MEDIA_DEMO=1 DUSK_AI_DEMO=1 XDG_DATA_HOME="$T/data" DUSK_WAYBAR="$T/waybar.jsonc" DUSK_WAYBAR_STYLE="$R/config/waybar/style.css" DUSK_WAYBAR_OUT="$T/bars.json" "$@"; }
 run swaybg -i "$T/wallpaper.png" -m fill >/dev/null 2>&1 & K+=($!)
-run waybar -c "$T/waybar.jsonc" -s "$R/config/waybar/style.css" >/dev/null 2>&1 & K+=($!)
 run "$R/config/hypr/scripts/panel.py" > "$T/panel.log" 2>&1 & K+=($!)
 run "$R/config/hypr/scripts/dock.py" > "$T/dock.log" 2>&1 & K+=($!)
 sleep 9
-h dispatch movecursor 100 100 >/dev/null; sleep 1
+h dispatch workspace "$PAGE" >/dev/null; sleep 2; h dispatch movecursor 100 100 >/dev/null; sleep 1
 run grim -o DUSK "$SHOT" && echo "screenshot: $SHOT"
 echo "-- widget messages"; sort "$T/panel.log" "$T/dock.log" | uniq -c | head
