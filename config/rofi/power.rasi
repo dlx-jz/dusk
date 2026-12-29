@@ -1,7 +1,7 @@
 @theme "dusk"
-window { width: 620px; padding: 22px; }
+window { location: center; anchor: center; y-offset: 0px; width: 620px; padding: 22px; }
 mainbox { children: [ listview ]; }
 listview { columns: 4; lines: 1; spacing: 14px; }
-element { orientation: vertical; padding: 12px 0px; background-color: #ffffff0f; border-radius: 16px; children: [ element-text ]; }
-element selected { background-color: #b4a7ff52; }
-element-text { horizontal-align: 0.5; vertical-align: 0.5; }
+element { orientation: vertical; padding: 12px 0px; background-color: #ffffff0f; border-radius: 4px; children: [ element-text ]; }
+element selected { background-color: #67e8f93d; }
+element-text { font: "Inter 12"; horizontal-align: 0.5; vertical-align: 0.5; }

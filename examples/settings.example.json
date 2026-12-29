@@ -4,5 +4,8 @@
   "services": [],
   "feed_url": "",
   "proxmox": {"nodes": {}},
-  "openbot": false
+  "openbot": false,
+  "clock": 12,
+  "ai": {},
+  "pages": {"1": "home", "2": "media", "3": "homelab", "4": "focus", "5": "empty"}
 }

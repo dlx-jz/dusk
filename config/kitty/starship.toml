@@ -1,7 +1,16 @@
 add_newline = true
-format = "$directory$git_branch$git_status$python$nodejs$cmd_duration$line_break$character"
+format = "[┌──\\(](#67e8f9)$username[@](bold #b4a7ff)$hostname[\\)-\\[](#67e8f9)$directory[\\]](#67e8f9) $git_branch$git_status$python$nodejs$cmd_duration$line_break[└─](#67e8f9)$character"
+[username]
+show_always = true
+format = "[$user]($style)"
+style_user = "bold #b4a7ff"
+style_root = "bold #fb7185"
+[hostname]
+ssh_only = false
+format = "[$hostname](bold #b4a7ff)"
 [directory]
-style = "bold #b4a7ff"
+style = "bold #ffffff"
+format = "[$path]($style)"
 truncation_length = 3
 [git_branch]
 symbol = ""
@@ -17,5 +26,5 @@ symbol = "node "
 format = "[$duration]($style) "
 style = "#5b6194"
 [character]
-success_symbol = "[❯](bold #67e8f9)"
-error_symbol = "[❯](bold #fb7185)"
+success_symbol = "[\\$](bold #67e8f9)"
+error_symbol = "[\\$](bold #fb7185)"
