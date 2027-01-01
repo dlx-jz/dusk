@@ -5,9 +5,13 @@ successfully downloaded text file (SHA: 5de965331c8a5e17763957ce3314298830c300ec
 
 A dark, neon-edged desktop for [Hyprland](https://hypr.land): a full-width taskbar, pages of live widgets, a built-in AI assistant, and controls for your homelab and media server.
 
+[![A tour of the Dusk desktop, widgets, AI and Media pages](docs/media/tour.gif)](docs/media/tour.mp4)
+
+<sub>A quick tour of the desktop, widgets, Dusk AI and Media page. [Watch in HD](docs/media/tour.mp4)</sub>
+
 ![Dusk desktop with widgets](docs/screenshot.png)
 
-*This picture and the ones in the Dusk AI and Media sections use made-up sample data. They were taken in a test compositor without blur; on Hyprland the panels are frosted.*
+*This picture and the ones in the Dusk AI and Media sections use made-up sample data, and so do three of the four screens in the tour. They were taken in a test compositor without blur; on Hyprland the panels are frosted.*
 
 ## On a real desktop
 
