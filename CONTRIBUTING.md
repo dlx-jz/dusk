@@ -15,3 +15,5 @@ shellcheck -S warning install.sh preview.sh config/hypr/scripts/*.sh
 ```
 
 The tests use local stand-ins, so they need no account, key or media server. Never commit `settings.json`, `media.json` or any key.
+
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).

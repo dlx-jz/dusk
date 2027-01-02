@@ -1,0 +1,20 @@
+name: Bug report
+description: Something in Dusk does not work
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes: {value: "Remove addresses, keys and private parts of screenshots first. For a security problem, see SECURITY.md instead."}
+  - type: textarea
+    id: what
+    attributes: {label: "What happened, and what did you expect?"}
+    validations: {required: true}
+  - type: input
+    id: distro
+    attributes: {label: "Distribution", placeholder: "For example: Ubuntu 26.04"}
+    validations: {required: true}
+  - type: textarea
+    id: version
+    attributes: {label: "Output of hyprctl version", render: text}
+  - type: textarea
+    id: log
+    attributes: {label: "What the widget prints", description: "Start it from a terminal, for example ~/.config/hypr/scripts/panel.py", render: text}

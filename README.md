@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: 5de965331c8a5e17763957ce3314298830c300ec)
 # Dusk
 
 [![Tests](https://github.com/dlx-jz/dusk/actions/workflows/tests.yml/badge.svg)](https://github.com/dlx-jz/dusk/actions/workflows/tests.yml)
@@ -150,7 +149,7 @@ A key in `~/.config/dusk/anthropic.key` (mode 600) works too.
 Open page 2, choose Jellyfin or Plex, and enter the server's address and key.
 
 - **Jellyfin key:** Dashboard, API Keys.
-- **Plex token:[redacted] see Plex's help page [Finding an authentication token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/).
+- **Plex token:** see Plex's help page [Finding an authentication token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/).
 
 You can search, see who is watching, pause or stop a stream, and scan libraries. Plex can only stop streams, and needs Plex Pass for that.
 
